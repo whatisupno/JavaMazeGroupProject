@@ -34,14 +34,20 @@ public class MazeGUI extends JFrame {
 			public void keyPressed(KeyEvent e) {
 				if (engine == null)
 					return;
-
+				boolean moved = false;
 				switch (e.getKeyCode()) {
-					case KeyEvent.VK_UP -> engine.movePlayer(-1, 0);
-					case KeyEvent.VK_DOWN -> engine.movePlayer(1, 0);
-					case KeyEvent.VK_LEFT -> engine.movePlayer(0, -1);
-					case KeyEvent.VK_RIGHT -> engine.movePlayer(0, 1);
+					case KeyEvent.VK_UP -> moved = engine.movePlayer(-1, 0);
+					case KeyEvent.VK_DOWN -> moved = engine.movePlayer(1, 0);
+					case KeyEvent.VK_LEFT -> moved =engine.movePlayer(0, -1);
+					case KeyEvent.VK_RIGHT -> moved = engine.movePlayer(0, 1);
 				}
+
+				if(moved){
+					infoPanel.setInfoSteps(stepCounter++);
+				}
+
 				gamePanel.repaint();
+
 
 				// Check for victory
 				if (engine.playerWins()) {
