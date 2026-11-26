@@ -9,6 +9,7 @@ import javax.swing.*;
 public class MazeGUI extends JFrame {
 	private Board originalBoard;
 	private Board currentBoard;
+	private Board coinBoard;
 	private GameEngine engine;
 	private GamePanel gamePanel;
 	private InfoPanel infoPanel;
@@ -34,7 +35,9 @@ public class MazeGUI extends JFrame {
 			public void keyPressed(KeyEvent e) {
 				if (engine == null)
 					return;
+
 				boolean moved = false;
+
 				switch (e.getKeyCode()) {
 					case KeyEvent.VK_UP -> moved = engine.movePlayer(-1, 0);
 					case KeyEvent.VK_DOWN -> moved = engine.movePlayer(1, 0);
@@ -43,7 +46,14 @@ public class MazeGUI extends JFrame {
 				}
 
 				if(moved){
-					infoPanel.setInfoSteps(stepCounter++);
+					infoPanel.setInfoSteps(++stepCounter);
+				}
+				boolean playerOnCoin = engine.playerOnCoin(coinBoard);
+
+				//System.out.println("Player on coin: " + playerOnCoin);
+				
+				if(playerOnCoin){
+					infoPanel.setInfoCoins(infoPanel.getInfoCoins() + 1);
 				}
 
 				gamePanel.repaint();
@@ -53,13 +63,13 @@ public class MazeGUI extends JFrame {
 				if (engine.playerWins()) {
 					JOptionPane.showMessageDialog(MazeGUI.this,
 							"Congratulations! You found the exit.\nYour got "
-									+ infoPanel.getInfoSteps() * 1 + infoPanel.getInfoCoins()
+									+ (infoPanel.getInfoSteps() * -1) + (infoPanel.getInfoCoins() * 5)
 									+ "points",
 							"Level Complete", JOptionPane.INFORMATION_MESSAGE);
 
 					// Optional: Disable engine to prevent movement after win
 					engine = null;
-					resetItem.setEnabled(false);
+					resetItem.setEnabled(true); // Enable reset after winning
 				}
 			}
 		});
@@ -93,6 +103,7 @@ public class MazeGUI extends JFrame {
 			// Load and Store
 			originalBoard = loader.load(selectedFile.getAbsolutePath());
 			currentBoard = originalBoard.clone();
+			coinBoard = originalBoard.clone();
 			engine = new GameEngine(currentBoard);
 
 			resetItem.setEnabled(true);
@@ -104,6 +115,10 @@ public class MazeGUI extends JFrame {
 	private void resetGame() {
 		if (originalBoard != null) {
 			currentBoard = originalBoard.clone();
+			coinBoard = originalBoard.clone();
+			stepCounter = 0;
+			infoPanel.setInfoSteps(stepCounter);
+			infoPanel.setInfoCoins(0);
 			engine = new GameEngine(currentBoard);
 			gamePanel.setBoard(currentBoard);
 			gamePanel.repaint();

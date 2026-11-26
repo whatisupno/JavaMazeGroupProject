@@ -21,11 +21,19 @@ public class GameEngine {
 	}
 
 	public boolean playerWins() {
-		return false;
+		return playerRow == exitRow && playerCol == exitCol;
+	}
+
+	public boolean playerOnCoin(Board originalBoard) {
+		int temp = originalBoard.getCell(playerRow, playerCol);
+		originalBoard.setCell(playerRow, playerCol, FLOOR); // Remove the coin from the original board
+		System.out.println(temp);
+		return temp == COIN;
+		//return false;
 	}
 
 	private void findPlayer() {
-		for (int r = 0; r < 5; r++) {
+		for (int r = 0; r < 6; r++) {
 			for (int c = 0; c < 10; c++) {
 				if (board.getCell(r, c) == PLAYER) {
 					playerRow = r;
@@ -37,7 +45,7 @@ public class GameEngine {
 	}
 
 	private void findExit() {
-		for (int r = 0; r < 5; r++) {
+		for (int r = 0; r < 6; r++) {
 			for (int c = 0; c < 10; c++) {
 				if (board.getCell(r, c) == EXIT) {
 					exitRow = r;
@@ -73,7 +81,7 @@ public class GameEngine {
 		playerRow = targetRow;
 		playerCol = targetCol;
 		board.setCell(playerRow, playerCol, PLAYER);
-		
+
 		return true;
 	}
 }
