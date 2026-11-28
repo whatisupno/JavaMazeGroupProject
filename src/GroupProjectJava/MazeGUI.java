@@ -47,6 +47,7 @@ public class MazeGUI extends JFrame {
 
 				if(moved){
 					infoPanel.setInfoSteps(++stepCounter);
+					engine.moveEnemy();
 				}
 				boolean playerOnCoin = engine.playerOnCoin(coinBoard);
 
@@ -193,6 +194,7 @@ public class MazeGUI extends JFrame {
 				case 2 -> g.setColor(Color.YELLOW); // Coin
 				case 5 -> g.setColor(Color.MAGENTA); // Exit
 				case 6 -> g.setColor(Color.BLUE); // Player
+				case 7 -> g.setColor(Color.GREEN); // Enemy
 				default -> g.setColor(Color.BLACK);
 			}
 			g.fillRect(x, y, TILE_SIZE, TILE_SIZE);

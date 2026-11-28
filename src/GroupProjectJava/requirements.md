@@ -13,13 +13,13 @@ score = steps * -1 + coins * 5
 
 Fix the following bugs and complete the required standard features:
 
-* Fix Step Counter: The step counter stays at zero. Update the text property of the corresponding JLabel using setText().
+* Fix Step Counter: The step counter stays at zero. Update the text property of the corresponding JLabel using setText(). DONE
 
-* Fix Coin Counter: The coin counter stays at zero. Update the text property of the corresponding JLabel using setText().
+* Fix Coin Counter: The coin counter stays at zero. Update the text property of the corresponding JLabel using setText(). DONE
 
-* Fix Win Condition: The engine checks playerWins, but win detection fails. Fix logic so the game detects when the player reaches the goal.
+* Fix Win Condition: The engine checks playerWins, but win detection fails. Fix logic so the game detects when the player reaches the goal. DONE
 
-* Fix Score Calculation: Correct the end-of-game score calculation to use: (steps * -1) + (coins * 5).
+* Fix Score Calculation: Correct the end-of-game score calculation to use: (steps * -1) + (coins * 5). DONE
 
 * Code Documentation: Add standard Javadoc comments (/** ... */) to all classes and public methods in GameEngine.java and MazeGUI.java.
 
