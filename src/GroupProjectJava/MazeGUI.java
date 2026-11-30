@@ -6,16 +6,41 @@ import java.awt.event.KeyEvent;
 import java.io.File;
 import javax.swing.*;
 
+/**
+ * The main window for the maze game, built with Swing.
+ * <p>
+ * The window has a <b>Game</b> menu for opening a level file and resetting the
+ * current level, an information bar that shows the step and coin counts, and a
+ * panel that draws the maze. The arrow keys move the player. Each time the
+ * player moves, the enemy gets a turn to run away. When the player reaches the
+ * exit, a message shows the final score: {@code (steps * -1) + (coins * 5)}.
+ * <p>
+ * Tile colors: light gray is floor, dark gray is wall, yellow is a coin,
+ * magenta is the exit, blue is the player and green is the enemy.
+ */
 public class MazeGUI extends JFrame {
+	/** The level as loaded from the file, used for resetting. */
 	private Board originalBoard;
+	/** The board being played and drawn. */
 	private Board currentBoard;
+	/** Tracks which coins have not been collected yet. */
 	private Board coinBoard;
+	/** Game rules for the current level; {@code null} when no game is running. */
 	private GameEngine engine;
+	/** Panel that draws the maze. */
 	private GamePanel gamePanel;
+	/** Panel that shows the step and coin counts. */
 	private InfoPanel infoPanel;
+	/** The Game &gt; Reset menu item. */
 	private JMenuItem resetItem;
+	/** Number of steps taken in the current game. */
 	private int stepCounter;
 
+	/**
+	 * Creates the game window, its menu, the information bar and the maze panel,
+	 * and sets up the arrow-key controls. No level is loaded until the player
+	 * chooses <b>Game &gt; Open</b>.
+	 */
 	public MazeGUI() {
 		setTitle("16-Bit Maze");
 		setSize(640, 480); // Adjusted for 10x5 grid with scaling
@@ -47,6 +72,7 @@ public class MazeGUI extends JFrame {
 
 				if(moved){
 					infoPanel.setInfoSteps(++stepCounter);
+					engine.moveEnemy();
 				}
 				boolean playerOnCoin = engine.playerOnCoin(coinBoard);
 
@@ -63,7 +89,7 @@ public class MazeGUI extends JFrame {
 				if (engine.playerWins()) {
 					JOptionPane.showMessageDialog(MazeGUI.this,
 							"Congratulations! You found the exit.\nYour got "
-									+ (infoPanel.getInfoSteps() * -1) + (infoPanel.getInfoCoins() * 5)
+									+ ((infoPanel.getInfoSteps() * -1) + (infoPanel.getInfoCoins() * 5))
 									+ "points",
 							"Level Complete", JOptionPane.INFORMATION_MESSAGE);
 
@@ -75,6 +101,7 @@ public class MazeGUI extends JFrame {
 		});
 	}
 
+	/** Builds the Game menu with its Open and Reset items. */
 	private void initMenu() {
 		JMenuBar menuBar = new JMenuBar();
 		JMenu gameMenu = new JMenu("Game");
@@ -92,6 +119,11 @@ public class MazeGUI extends JFrame {
 		setJMenuBar(menuBar);
 	}
 
+	/**
+	 * Shows a file chooser and loads the selected CSV level. Keeps an untouched
+	 * copy of the level for resetting, a copy to play on, and a copy for tracking
+	 * coins.
+	 */
 	private void openFile() {
 		JFileChooser fileChooser = new JFileChooser(System.getProperty("user.dir"));
 		int result = fileChooser.showOpenDialog(this);
@@ -112,6 +144,10 @@ public class MazeGUI extends JFrame {
 		}
 	}
 
+	/**
+	 * Restarts the current level from its original layout and sets the step and
+	 * coin counts back to zero.
+	 */
 	private void resetGame() {
 		if (originalBoard != null) {
 			currentBoard = originalBoard.clone();
@@ -125,11 +161,12 @@ public class MazeGUI extends JFrame {
 		}
 	}
 
-	// Inner class for information panel
+	/** Panel at the top of the window that shows the step and coin counts. */
 	private class InfoPanel extends JPanel {
 		private JLabel infoSteps;
 		private JLabel infoCoins;
 
+		/** Creates the panel with both counts starting at 0. */
 		public InfoPanel() {
 			this.setLayout(new FlowLayout());
 			this.add(new JLabel("Steps: "));
@@ -145,32 +182,62 @@ public class MazeGUI extends JFrame {
 			this.add(infoCoins);
 		}
 
+		/**
+		 * Updates the step count shown on screen.
+		 *
+		 * @param remainingSteps the step count to show
+		 */
 		public void setInfoSteps(int remainingSteps) {
 			this.infoSteps.setText(Integer.toString(remainingSteps));
 		}
 
+		/**
+		 * Returns the step count shown on screen.
+		 *
+		 * @return the current step count
+		 */
 		public int getInfoSteps() {
 			return Integer.parseInt(this.infoSteps.getText());
 		}
 
+		/**
+		 * Updates the coin count shown on screen.
+		 *
+		 * @param infoCoins the coin count to show
+		 */
 		public void setInfoCoins(int infoCoins) {
 			this.infoCoins.setText(Integer.toString(infoCoins));
 		}
 
+		/**
+		 * Returns the coin count shown on screen.
+		 *
+		 * @return the current coin count
+		 */
 		public int getInfoCoins() {
 			return Integer.parseInt(this.infoCoins.getText());
 		}
 	}
 
-	// Inner class for custom rendering
+	/** Panel that draws the maze as a grid of colored 64-pixel tiles. */
 	private class GamePanel extends JPanel {
 		private Board board;
 		private final int TILE_SIZE = 64; // Scale up for visibility
 
+		/**
+		 * Sets which board this panel draws.
+		 *
+		 * @param board the board to draw
+		 */
 		public void setBoard(Board board) {
 			this.board = board;
 		}
 
+		/**
+		 * Draws every cell of the board. Draws nothing if no level is loaded.
+		 *
+		 * @param g the graphics context to draw with
+		 */
 		@Override
 		protected void paintComponent(Graphics g) {
 			super.paintComponent(g);
@@ -185,6 +252,14 @@ public class MazeGUI extends JFrame {
 			}
 		}
 
+		/**
+		 * Draws one tile in the color for its cell code, with a white outline.
+		 *
+		 * @param g    the graphics context to draw with
+		 * @param type the cell code
+		 * @param x    the left edge of the tile, in pixels
+		 * @param y    the top edge of the tile, in pixels
+		 */
 		private void drawTile(Graphics g, int type, int x, int y) {
 			// Placeholder colors until you link the sprite loading logic
 			switch (type) {
@@ -193,6 +268,7 @@ public class MazeGUI extends JFrame {
 				case 2 -> g.setColor(Color.YELLOW); // Coin
 				case 5 -> g.setColor(Color.MAGENTA); // Exit
 				case 6 -> g.setColor(Color.BLUE); // Player
+				case 7 -> g.setColor(Color.GREEN); // Enemy
 				default -> g.setColor(Color.BLACK);
 			}
 			g.fillRect(x, y, TILE_SIZE, TILE_SIZE);
@@ -201,6 +277,11 @@ public class MazeGUI extends JFrame {
 		}
 	}
 
+	/**
+	 * Starts the game by opening the main window.
+	 *
+	 * @param args command-line arguments (not used)
+	 */
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(() -> new MazeGUI().setVisible(true));
 	}
